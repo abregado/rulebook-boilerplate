@@ -45,6 +45,12 @@ $endif$
 \usepackage{longtable}
 \usepackage{array}
 \usepackage{multirow}
+\usepackage{calc}
+% Pandoc uses \real{<decimal>} in proportional column-width specs.
+\newcommand{\real}[1]{#1}
+% Pandoc sets \LTcaptype{none} for uncaptioned tables; longtable then calls
+% \refstepcounter{none} which fails unless the counter exists.
+\newcounter{none}
 
 %% ── Graphics & floats ───────────────────────────────────────────────────────
 \usepackage{graphicx}

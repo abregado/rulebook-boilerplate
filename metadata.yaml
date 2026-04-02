@@ -21,9 +21,9 @@ geometry:
   - right=20mm
 
 # Fonts (all ship with texlive-fonts-extra)
-mainfont: "TeX Gyre Pagella"
-sansfont: "TeX Gyre Heros"
-monofont: "TeX Gyre Cursor"
+mainfont: "Latin Modern Roman"
+sansfont: "Latin Modern Roman"
+monofont: "Latin Modern Roman"
 
 # PDF metadata
 colorlinks: true
