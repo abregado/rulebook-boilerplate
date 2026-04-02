@@ -1,0 +1,189 @@
+%% Pandoc LaTeX template for Iron Compact rulebook
+%% Requires XeLaTeX + texlive-fonts-extra, texlive-latex-extra
+\documentclass[$if(fontsize)$$fontsize$,$endif$$if(lang)$$babel-lang$,$endif$a4paper]{book}
+
+%% ── Encoding & language ─────────────────────────────────────────────────────
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage[variant=british]{english}
+
+%% ── Fonts ───────────────────────────────────────────────────────────────────
+$if(mainfont)$
+\setmainfont{$mainfont$}
+$else$
+\setmainfont{Latin Modern Roman}
+$endif$
+$if(sansfont)$
+\setsansfont{$sansfont$}
+$else$
+\setsansfont{Latin Modern Sans}
+$endif$
+$if(monofont)$
+\setmonofont[Scale=0.88]{$monofont$}
+$else$
+\setmonofont[Scale=0.88]{Latin Modern Mono}
+$endif$
+
+%% ── Page geometry ───────────────────────────────────────────────────────────
+\usepackage[$for(geometry)$$geometry$$sep$,$endfor$]{geometry}
+
+%% ── Colour palette ──────────────────────────────────────────────────────────
+\usepackage[dvipsnames,svgnames,table]{xcolor}
+\definecolor{ruleRed}{HTML}{8B1A1A}
+\definecolor{ruleGold}{HTML}{B8860B}
+\definecolor{ruleDark}{HTML}{1C1C2E}
+\definecolor{ruleGrey}{HTML}{F2F2F2}
+\definecolor{ruleLightBorder}{HTML}{CCCCCC}
+\definecolor{ruleAccent}{HTML}{8B1A1A}
+
+%% ── Hyperlinks ──────────────────────────────────────────────────────────────
+\usepackage[unicode,bookmarks,colorlinks=true,
+  linkcolor=ruleDark,urlcolor=ruleRed,citecolor=ruleGold]{hyperref}
+
+%% ── Tables ──────────────────────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+
+%% ── Graphics & floats ───────────────────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{float}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\makeatother
+\setkeys{Gin}{width=\maxwidth,keepaspectratio}
+
+%% ── Heading styles ──────────────────────────────────────────────────────────
+\usepackage{titlesec}
+
+% Chapter: large serif, rule beneath
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{ruleDark}}
+  {\chaptertitlename\ \thechapter}
+  {6pt}
+  {\Huge}
+  [\vspace{2pt}{\color{ruleGold}\titlerule[1.5pt]}]
+
+% Section: medium serif with gold number
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{ruleDark}}
+  {\color{ruleGold}\thesection}
+  {0.75em}{}
+
+% Subsection
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{ruleDark}}
+  {\color{ruleGold}\thesubsection}
+  {0.75em}{}
+
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+%% ── Headers & footers ───────────────────────────────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ruleDark}$if(title)$$title$$endif$}
+\fancyhead[R]{\small\sffamily\color{ruleDark}\leftmark}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Plain style for chapter opening pages
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\sffamily\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+%% ── Custom environments (tcolorbox) ─────────────────────────────────────────
+\usepackage[skins,breakable]{tcolorbox}
+
+% statblock — unit stat block, light grey background, compact
+\tcbset{
+  statblockstyle/.style={
+    enhanced,
+    breakable,
+    colback=ruleGrey,
+    colframe=ruleLightBorder,
+    arc=2pt,
+    boxrule=0.6pt,
+    left=6pt, right=6pt, top=4pt, bottom=4pt,
+    fontupper=\small,
+    before upper={\setlength{\parskip}{2pt}},
+  }
+}
+\newenvironment{statblock}{\begin{tcolorbox}[statblockstyle]}{\end{tcolorbox}}
+
+% callout — designer notes / special rules, left accent bar
+\tcbset{
+  calloutstyle/.style={
+    enhanced,
+    breakable,
+    colback=white,
+    colframe=ruleAccent,
+    arc=0pt,
+    boxrule=0pt,
+    borderline west={3pt}{0pt}{ruleAccent},
+    left=10pt, right=6pt, top=4pt, bottom=4pt,
+    before upper={\setlength{\parskip}{4pt}},
+  }
+}
+\newenvironment{callout}{\begin{tcolorbox}[calloutstyle]}{\end{tcolorbox}}
+
+%% ── Miscellaneous ────────────────────────────────────────────────────────────
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{enumitem}
+\setlist{nosep, topsep=2pt}
+\usepackage{csquotes}
+
+% Pandoc tight-list compatibility
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+%% ── Verbatim / code ─────────────────────────────────────────────────────────
+\usepackage{fancyvrb}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor{ruleRed}{#1}}
+\newcommand{\KeywordTok}[1]{\textbf{#1}}
+\newcommand{\NormalTok}[1]{#1}
+
+%% ═══════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+%% ── Title page ──────────────────────────────────────────────────────────────
+$if(title)$
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\Huge\bfseries\color{ruleDark} $title$ \par}
+  \vspace{0.5cm}
+  $if(subtitle)${\Large\color{ruleGold} $subtitle$ \par}\vspace{0.5cm}$endif$
+  {\color{ruleGold}\rule{\linewidth}{1.5pt}\par}
+  \vspace{1.5cm}
+  $if(author)${\large $for(author)$$author$$sep$\\$endfor$ \par}\vspace{0.5cm}$endif$
+  $if(date)${\large $date$ \par}$endif$
+  $if(version)$\vspace{0.3cm}{\normalsize Version $version$ \par}$endif$
+  \vfill
+\end{titlepage}
+$endif$
+
+%% ── Table of contents ───────────────────────────────────────────────────────
+$if(toc)$
+{
+  \hypersetup{linkcolor=ruleDark}
+  \setcounter{tocdepth}{$toc-depth$}
+  \tableofcontents
+  \clearpage
+}
+$endif$
+
+%% ── Body ─────────────────────────────────────────────────────────────────────
+$body$
+
+\end{document}

@@ -1,0 +1,94 @@
+name: Build & Release Rulebook
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y \
+            pandoc \
+            texlive-xetex \
+            texlive-fonts-recommended \
+            texlive-fonts-extra \
+            texlive-latex-extra
+
+      - name: Create build directory
+        run: mkdir -p build
+
+      - name: Concatenate source files
+        run: |
+          cat $(ls -1 src/*.md | sort) > build/rulebook-combined.md
+
+      - name: Build PDF
+        run: |
+          pandoc --from markdown+fenced_divs+smart \
+            --to pdf \
+            --pdf-engine xelatex \
+            --template templates/rulebook.latex \
+            --metadata-file metadata.yaml \
+            --toc \
+            --number-sections \
+            -o build/rulebook.pdf \
+            build/rulebook-combined.md
+
+      - name: Build HTML
+        run: |
+          PANDOC_MAJOR=$(pandoc --version | head -1 | sed 's/pandoc //' | cut -d. -f1)
+          if [ "$PANDOC_MAJOR" -ge 3 ]; then
+            SELF_CONTAINED="--embed-resources --standalone"
+          else
+            SELF_CONTAINED="--self-contained"
+          fi
+          pandoc --from markdown+fenced_divs+smart \
+            --to html5 \
+            --template templates/rulebook.html \
+            --metadata-file metadata.yaml \
+            --css templates/rulebook.css \
+            --toc \
+            --number-sections \
+            $SELF_CONTAINED \
+            -o build/rulebook.html \
+            build/rulebook-combined.md
+
+      - name: Build TXT
+        run: |
+          pandoc --from markdown+fenced_divs+smart \
+            --to plain \
+            --metadata-file metadata.yaml \
+            --toc \
+            -o build/rulebook.txt \
+            build/rulebook-combined.md
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/rulebook.pdf
+            build/rulebook.html
+            build/rulebook.txt
+          body: |
+            ## Release ${{ github.ref_name }}
+
+            This release was built automatically from the source files in this repository.
+
+            | Format | File | Description |
+            |--------|------|-------------|
+            | PDF    | `rulebook.pdf`  | Print-ready A4 document with styled headings, TOC, and stat blocks |
+            | HTML   | `rulebook.html` | Self-contained single-file web version with sidebar TOC |
+            | Text   | `rulebook.txt`  | Plain-text version suitable for screen readers and copy-paste |
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

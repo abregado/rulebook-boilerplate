@@ -1,0 +1,31 @@
+---
+title: "Iron Compact"
+subtitle: "Rules for Miniature Combat"
+author: "The Design Collective"
+version: "1.0.0"
+date: "2026-04-02"
+lang: en-GB
+
+# Table of contents
+toc: true
+toc-depth: 3
+number-sections: true
+
+# Page layout
+papersize: a4
+fontsize: 10pt
+geometry:
+  - top=25mm
+  - bottom=30mm
+  - left=20mm
+  - right=20mm
+
+# Fonts (all ship with texlive-fonts-extra)
+mainfont: "TeX Gyre Pagella"
+sansfont: "TeX Gyre Heros"
+monofont: "TeX Gyre Cursor"
+
+# PDF metadata
+colorlinks: true
+linkcolor: ruleDark
+urlcolor: ruleRed
