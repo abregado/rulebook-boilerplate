@@ -35,6 +35,8 @@ $endif$
 \definecolor{ruleGrey}{HTML}{F2F2F2}
 \definecolor{ruleLightBorder}{HTML}{CCCCCC}
 \definecolor{ruleAccent}{HTML}{8B1A1A}
+\definecolor{ruleFluffBg}{HTML}{FEFBF3}
+\definecolor{ruleRollBg}{HTML}{FAFAF5}
 
 %% ── Hyperlinks ──────────────────────────────────────────────────────────────
 \usepackage[unicode,bookmarks,colorlinks=true,
@@ -48,8 +50,11 @@ $endif$
 \usepackage{calc}
 % Pandoc uses \real{<decimal>} in proportional column-width specs.
 \newcommand{\real}[1]{#1}
-% Pandoc sets \LTcaptype{none} for uncaptioned tables; longtable then calls
-% \refstepcounter{none} which fails unless the counter exists.
+% Note: longtable is loaded but not used for body tables — the Lua filter
+% (filters/divs-to-latex.lua) rewrites all Table elements to \begin{tabular}
+% so they work inside the multicols environment (twocol blocks).
+% The \newcounter{none} stub is kept in case any residual longtable call
+% tries to invoke \refstepcounter{none}.
 \newcounter{none}
 
 %% ── Graphics & floats ───────────────────────────────────────────────────────
@@ -60,18 +65,29 @@ $endif$
 \makeatother
 \setkeys{Gin}{width=\maxwidth,keepaspectratio}
 
+%% ── Two-column layout ───────────────────────────────────────────────────────
+%% Use the twocol environment in Markdown: ::: twocol ... :::
+%% The Lua filter (filters/divs-to-latex.lua) converts the fenced div to
+%% \begin{twocol}...\end{twocol}. fullwidth and colbreak are emitted by the
+%% same filter as raw \end{multicols}/\begin{multicols}{2} commands so they
+%% avoid illegal nesting inside LaTeX environment groups.
+\usepackage{multicol}
+\setlength{\columnsep}{16pt}
+\setlength{\columnseprule}{0.4pt}
+\def\columnseprulecolor{\color{ruleLightBorder}}
+
 %% ── Heading styles ──────────────────────────────────────────────────────────
 \usepackage{titlesec}
 
-% Chapter: large serif, rule beneath
+% Chapter: thin gold rule above label, thick gold rule below title
 \titleformat{\chapter}[display]
   {\normalfont\huge\bfseries\color{ruleDark}}
-  {\chaptertitlename\ \thechapter}
+  {{\color{ruleGold}\titlerule[0.6pt]\vspace{6pt}}\chaptertitlename\ \thechapter}
   {6pt}
   {\Huge}
   [\vspace{2pt}{\color{ruleGold}\titlerule[1.5pt]}]
 
-% Section: medium serif with gold number
+% Section: serif with gold number
 \titleformat{\section}
   {\normalfont\Large\bfseries\color{ruleDark}}
   {\color{ruleGold}\thesection}
@@ -83,9 +99,16 @@ $endif$
   {\color{ruleGold}\thesubsection}
   {0.75em}{}
 
+% Subsubsection (H4) — bold italic, normal size
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\itshape\color{ruleDark}}
+  {\color{ruleGold}\thesubsubsection}
+  {0.75em}{}
+
 \titlespacing*{\chapter}{0pt}{0pt}{20pt}
 \titlespacing*{\section}{0pt}{14pt}{6pt}
 \titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{2pt}
 
 %% ── Headers & footers ───────────────────────────────────────────────────────
 \usepackage{fancyhdr}
@@ -93,29 +116,33 @@ $endif$
 \fancyhf{}
 \fancyhead[L]{\small\sffamily\color{ruleDark}$if(title)$$title$$endif$}
 \fancyhead[R]{\small\sffamily\color{ruleDark}\leftmark}
-\fancyfoot[C]{\small\sffamily\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
+\fancyfoot[L]{\textcolor{ruleGold}{\rule{0.3\linewidth}{0.4pt}}}
+\fancyfoot[C]{\small\sffamily\color{ruleDark}\thepage}
+\fancyfoot[R]{\textcolor{ruleGold}{\rule{0.3\linewidth}{0.4pt}}}
+
+% Gold rule beneath the running header
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{ruleGold}\hrule height \headrulewidth width \headwidth}}
 \renewcommand{\footrulewidth}{0pt}
 
-% Plain style for chapter opening pages
+% Plain style for chapter opening pages (header suppressed, footer kept)
 \fancypagestyle{plain}{%
   \fancyhf{}%
-  \fancyfoot[C]{\small\sffamily\thepage}%
-  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[L]{\textcolor{ruleGold}{\rule{0.3\linewidth}{0.4pt}}}%
+  \fancyfoot[C]{\small\sffamily\color{ruleDark}\thepage}%
+  \fancyfoot[R]{\textcolor{ruleGold}{\rule{0.3\linewidth}{0.4pt}}}%
+  \renewcommand{\headrule}{}%
 }
 
 %% ── Custom environments (tcolorbox) ─────────────────────────────────────────
 \usepackage[skins,breakable]{tcolorbox}
 
-% statblock — unit stat block, light grey background, compact
+%% statblock — unit stat block, light grey background, compact font
 \tcbset{
   statblockstyle/.style={
-    enhanced,
-    breakable,
-    colback=ruleGrey,
-    colframe=ruleLightBorder,
-    arc=2pt,
-    boxrule=0.6pt,
+    enhanced, breakable,
+    colback=ruleGrey, colframe=ruleLightBorder,
+    arc=2pt, boxrule=0.6pt,
     left=6pt, right=6pt, top=4pt, bottom=4pt,
     fontupper=\small,
     before upper={\setlength{\parskip}{2pt}},
@@ -123,15 +150,13 @@ $endif$
 }
 \newenvironment{statblock}{\begin{tcolorbox}[statblockstyle]}{\end{tcolorbox}}
 
-% callout — designer notes / special rules, left accent bar
+%% callout — rules notes and designer commentary, left red accent bar
+%% frame hidden suppresses the default frame so only the borderline west is visible.
 \tcbset{
   calloutstyle/.style={
-    enhanced,
-    breakable,
+    enhanced, breakable,
     colback=white,
-    colframe=ruleAccent,
-    arc=0pt,
-    boxrule=0pt,
+    frame hidden,
     borderline west={3pt}{0pt}{ruleAccent},
     left=10pt, right=6pt, top=4pt, bottom=4pt,
     before upper={\setlength{\parskip}{4pt}},
@@ -139,25 +164,143 @@ $endif$
 }
 \newenvironment{callout}{\begin{tcolorbox}[calloutstyle]}{\end{tcolorbox}}
 
+%% flufftext — inline vignette or epigraph, gold top/bottom rules, italic
+%% Use for short quotes (1–4 lines). Longer atmospheric content → fluffbox.
+\tcbset{
+  flufftextstyle/.style={
+    enhanced,
+    colback=white, colframe=white,
+    arc=0pt, boxrule=0pt,
+    borderline north={0.6pt}{0pt}{ruleGold},
+    borderline south={0.6pt}{0pt}{ruleGold},
+    left=20pt, right=20pt, top=10pt, bottom=10pt,
+    fontupper=\itshape,
+    before upper={\setlength{\parskip}{4pt}},
+  }
+}
+\newenvironment{flufftext}{\begin{tcolorbox}[flufftextstyle]}{\end{tcolorbox}}
+
+%% fluffbox — atmospheric aside, cream background, gold border, italic
+%% Use for faction lore, location descriptions, and in-universe fiction.
+\tcbset{
+  fluffboxstyle/.style={
+    enhanced, breakable,
+    colback=ruleFluffBg, colframe=ruleGold,
+    arc=3pt, boxrule=0.8pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    fontupper=\itshape\small,
+    before upper={\setlength{\parskip}{3pt}},
+  }
+}
+\newenvironment{fluffbox}{\begin{tcolorbox}[fluffboxstyle]}{\end{tcolorbox}}
+
+%% rolltable — roll table wrapper, warm background with gold border
+%% Wrap a Markdown table in ::: rolltable ... ::: to apply this styling.
+\tcbset{
+  rolltablestyle/.style={
+    enhanced,
+    colback=ruleRollBg, colframe=ruleGold,
+    arc=2pt, boxrule=0.6pt,
+    left=4pt, right=4pt, top=4pt, bottom=4pt,
+    before upper={\setlength{\parskip}{0pt}},
+  }
+}
+\newenvironment{rolltable}{\begin{tcolorbox}[rolltablestyle]}{\end{tcolorbox}}
+
+%% twocol — two-column text block (PDF only)
+%% In HTML and plain-text output, content renders as a normal single column.
+%% The Lua filter emits \begin{twocol}/\end{twocol} for LaTeX output.
+%%
+%% fullwidth and colbreak are NOT defined as LaTeX environments — the Lua
+%% filter emits them as raw commands (\end{multicols}...\begin{multicols}{2}
+%% and \columnbreak respectively) to avoid illegal group nesting.
+\newenvironment{twocol}{\begin{multicols}{2}}{\end{multicols}}
+
+%% decorbreak — ornamental typographic break between subsections
+%% Usage: ::: decorbreak\n::: (body content is ignored; the ornament is auto-generated)
+%% \NewEnviron from the environ package absorbs and discards the div body.
+\NewEnviron{decorbreak}{%
+  \par\vspace{6pt}%
+  \begin{center}%
+    \textcolor{ruleGold}{%
+      \rule{0.18\linewidth}{0.4pt}\enspace\ding{72}\enspace\rule{0.18\linewidth}{0.4pt}%
+    }%
+  \end{center}%
+  \vspace{6pt}\par%
+}
+
+%% ── Image placeholder command ────────────────────────────────────────────────
+%% \imgplaceholder[width]{height}{description text}
+%% Width defaults to \linewidth (= column width inside twocol blocks).
+%% Useful for indicating artwork slots in draft layouts.
+\newcommand{\imgplaceholder}[3][\linewidth]{%
+  \begin{center}%
+    \fcolorbox{ruleLightBorder}{ruleGrey}{%
+      \parbox[c][#2][c]{#1}{%
+        \centering\footnotesize\color[gray]{0.5}\itshape #3%
+      }%
+    }%
+  \end{center}%
+}
+
 %% ── Miscellaneous ────────────────────────────────────────────────────────────
 \usepackage{microtype}
 \usepackage{parskip}
 \usepackage{enumitem}
 \setlist{nosep, topsep=2pt}
 \usepackage{csquotes}
+\usepackage{pifont}     % for \ding ornaments in decorbreak
+\usepackage{environ}    % for \NewEnviron (body-absorbing environments)
 
 % Pandoc tight-list compatibility
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 
+% Pandoc 3.x image-sizing macro (\pandocbounded clips oversized images)
+\providecommand{\pandocbounded}[1]{#1}
+
 %% ── Verbatim / code ─────────────────────────────────────────────────────────
 \usepackage{fancyvrb}
 \usepackage{fvextra}
+$if(highlighting-macros)$
+$highlighting-macros$
+$else$
 \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
 \newenvironment{Shaded}{}{}
+
+% Fallback stubs when no highlighting style is active
 \newcommand{\AlertTok}[1]{\textcolor{ruleRed}{#1}}
 \newcommand{\KeywordTok}[1]{\textbf{#1}}
 \newcommand{\NormalTok}[1]{#1}
+\newcommand{\FunctionTok}[1]{#1}
+\newcommand{\VariableTok}[1]{#1}
+\newcommand{\ControlFlowTok}[1]{\textbf{#1}}
+\newcommand{\OperatorTok}[1]{#1}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\StringTok}[1]{\textcolor{ruleRed}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[gray]{0.5}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[gray]{0.5}{\textit{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[gray]{0.5}{\textbf{\textit{#1}}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[gray]{0.5}{\textbf{\textit{#1}}}}
+\newcommand{\OtherTok}[1]{#1}
+\newcommand{\AttributeTok}[1]{#1}
+\newcommand{\DataTypeTok}[1]{#1}
+\newcommand{\DecValTok}[1]{\textcolor{ruleGold}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor{ruleGold}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor{ruleGold}{#1}}
+\newcommand{\ConstantTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor{ruleRed}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor{ruleRed}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor{ruleRed}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor{ruleRed}{#1}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\PreprocessorTok}[1]{\textit{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[gray]{0.5}{\textbf{\textit{#1}}}}
+\newcommand{\WarningTok}[1]{\textcolor{ruleRed}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor{ruleRed}{\textbf{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+$endif$
 
 %% ═══════════════════════════════════════════════════════════════════════════
 \begin{document}

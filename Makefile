@@ -10,6 +10,7 @@ META     := metadata.yaml
 LATEX_T  := templates/rulebook.latex
 HTML_T   := templates/rulebook.html
 CSS      := templates/rulebook.css
+LUA_FILTER := filters/divs-to-latex.lua
 
 PDF_OUT  := $(BUILD)/rulebook.pdf
 HTML_OUT := $(BUILD)/rulebook.html
@@ -33,10 +34,11 @@ $(BUILD):
 # ── PDF (XeLaTeX) ─────────────────────────────────────────────────────────────
 pdf: $(PDF_OUT)
 
-$(PDF_OUT): $(COMBINED) $(META) $(LATEX_T)
+$(PDF_OUT): $(COMBINED) $(META) $(LATEX_T) $(LUA_FILTER)
 	$(PANDOC) $(PANDOC_FROM) \
 	  --to pdf \
 	  --pdf-engine xelatex \
+	  --lua-filter $(LUA_FILTER) \
 	  --template $(LATEX_T) \
 	  --metadata-file $(META) \
 	  --toc \

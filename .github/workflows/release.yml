@@ -44,6 +44,7 @@ jobs:
           pandoc --from markdown+fenced_divs+smart \
             --to pdf \
             --pdf-engine xelatex \
+            --lua-filter filters/divs-to-latex.lua \
             --template templates/rulebook.latex \
             --metadata-file metadata.yaml \
             --toc \

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#D0D0D0"/>
+  <rect x="1" y="1" width="398" height="298" fill="none" stroke="#999" stroke-width="1.5"/>
+  <line x1="0" y1="0" x2="400" y2="300" stroke="#BEBEBE" stroke-width="1"/>
+  <line x1="400" y1="0" x2="0" y2="300" stroke="#BEBEBE" stroke-width="1"/>
+  <text x="200" y="140" font-family="Georgia, serif" font-size="18" fill="#666" text-anchor="middle" font-style="italic">Image Placeholder</text>
+  <text x="200" y="168" font-family="Georgia, serif" font-size="13" fill="#888" text-anchor="middle">400 × 300</text>
+</svg>

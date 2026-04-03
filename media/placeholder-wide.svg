@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="200" viewBox="0 0 760 200">
+  <rect width="760" height="200" fill="#DCDCDC"/>
+  <rect x="1" y="1" width="758" height="198" fill="none" stroke="#999" stroke-width="1.5"/>
+  <line x1="0" y1="0" x2="760" y2="200" stroke="#CACACA" stroke-width="1"/>
+  <line x1="760" y1="0" x2="0" y2="200" stroke="#CACACA" stroke-width="1"/>
+  <text x="380" y="92" font-family="Georgia, serif" font-size="18" fill="#666" text-anchor="middle" font-style="italic">Full-Width Image Placeholder</text>
+  <text x="380" y="118" font-family="Georgia, serif" font-size="13" fill="#888" text-anchor="middle">760 × 200</text>
+</svg>
